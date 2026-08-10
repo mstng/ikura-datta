@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="明治8年〜2024年の物価で日本を時間旅行。年代当てクイズ・任意の年の物価探索・生まれ年の物価カード共有。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="いくらだったの？ ｜ 物価でめぐる時間旅行">
+<meta property="og:description" content="あの頃、あれっていくらだった？物価で日本を時間旅行するミニアプリ。">
+<meta name="twitter:card" content="summary">
+<title>いくらだったの？ ｜ 物価でめぐる時間旅行</title>
+
+<style>
+  :root{
+    --bg:#f3efe6; --panel:#fffdf8; --ink:#2c2a26; --ink-2:#6b665c; --muted:#a49d8f;
+    --accent:#d98a2b; --accent-d:#bf7620; --accent-2:#3f6f8f; --good:#3a9d6a; --bad:#c96a54;
+    --line:#e7e1d4; --track:#ece6d8;
+    --sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",YuGothic,"Noto Sans JP",system-ui,sans-serif;
+    --mono:"SFMono-Regular",Menlo,Consolas,"Osaka-Mono",monospace;
+  }
+  @media (prefers-color-scheme:dark){ :root{
+    --bg:#1a1814; --panel:#252118; --ink:#efe9dc; --ink-2:#b3ac9c; --muted:#7d766a;
+    --accent:#eaa24a; --accent-d:#d98a2b; --accent-2:#6fa6c6; --line:#3a352b; --track:#332f26;
+  }}
+  :root[data-theme="dark"]{ --bg:#1a1814; --panel:#252118; --ink:#efe9dc; --ink-2:#b3ac9c; --muted:#7d766a; --accent:#eaa24a; --accent-d:#d98a2b; --accent-2:#6fa6c6; --line:#3a352b; --track:#332f26; }
+  :root[data-theme="light"]{ --bg:#f3efe6; --panel:#fffdf8; --ink:#2c2a26; --ink-2:#6b665c; --muted:#a49d8f; --accent:#d98a2b; --accent-d:#bf7620; --accent-2:#3f6f8f; --line:#e7e1d4; --track:#ece6d8; }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; min-height:100%; }
+  body{ background:var(--bg); color:var(--ink); font-family:var(--sans); display:flex; justify-content:center; padding:22px 14px 60px; }
+  .wrap{ width:100%; max-width:440px; }
+  .eyebrow{ text-align:center; font-family:var(--mono); font-size:11px; letter-spacing:.28em; color:var(--accent); font-weight:700; margin:0; }
+  h1{ text-align:center; font-size:clamp(24px,6.2vw,32px); margin:4px 0 2px; font-weight:800; letter-spacing:.02em; }
+  .lead{ text-align:center; color:var(--ink-2); font-size:12.5px; margin:0 0 16px; line-height:1.6; }
+
+  .tabs{ display:flex; gap:6px; background:var(--track); padding:5px; border-radius:14px; margin-bottom:14px; }
+  .tab{ flex:1; border:0; background:transparent; color:var(--ink-2); font-family:var(--sans); font-weight:700; font-size:13.5px; padding:10px 6px; border-radius:10px; cursor:pointer; transition:.15s; }
+  .tab.on{ background:var(--panel); color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,.08); }
+
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:0 12px 30px rgba(40,30,10,.08); }
+  .panel{ display:none; } .panel.on{ display:block; animation:fade .25s; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .prices{ display:flex; flex-direction:column; gap:2px; margin:4px 0; }
+  .prow{ display:flex; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px dashed var(--line); }
+  .prow:last-child{ border-bottom:0; }
+  .prow .em{ font-size:19px; width:26px; text-align:center; }
+  .prow .nm{ flex:1; font-size:14px; }
+  .prow .nm small{ color:var(--muted); font-size:11px; margin-left:4px; }
+  .prow .pv{ font-weight:800; font-size:16px; color:var(--accent-d); font-variant-numeric:tabular-nums; }
+  .prow .pv.blur{ color:var(--muted); letter-spacing:2px; }
+
+  .q-head{ text-align:center; font-size:13px; color:var(--ink-2); margin:0 0 10px; }
+  .q-head b{ color:var(--ink); }
+
+  .slider-wrap{ margin:16px 0 8px; text-align:center; }
+  .year-val{ font-size:34px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+  .year-val small{ font-size:15px; color:var(--muted); font-weight:700; }
+  input[type=range]{ -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:6px; background:var(--track); outline:none; margin:12px 0 2px; }
+  input[type=range]::-webkit-slider-thumb{ -webkit-appearance:none; width:26px; height:26px; border-radius:50%; background:var(--accent); cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.25); border:3px solid var(--panel); }
+  input[type=range]::-moz-range-thumb{ width:22px; height:22px; border-radius:50%; background:var(--accent); cursor:pointer; border:3px solid var(--panel); }
+  .range-scale{ display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); font-family:var(--mono); }
+
+  .btn{ border:0; cursor:pointer; font-family:var(--sans); font-weight:800; font-size:15px; color:#fff; background:var(--accent); padding:13px 20px; border-radius:12px; width:100%; box-shadow:0 4px 0 var(--accent-d); transition:transform .1s, box-shadow .1s; }
+  .btn:hover{ filter:brightness(1.04); } .btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--accent-d); }
+  .btn:disabled{ opacity:.5; }
+  .btn.ghost{ color:var(--accent); background:transparent; border:2px solid var(--accent); box-shadow:none; }
+  .btn-row{ display:flex; gap:8px; margin-top:10px; }
+  .btn-row .btn{ font-size:13.5px; padding:11px 12px; }
+
+  .reveal{ margin-top:16px; padding-top:14px; border-top:1px solid var(--line); display:none; }
+  .reveal.on{ display:block; animation:fade .3s; }
+  .verdict{ text-align:center; }
+  .verdict .ans{ font-size:15px; color:var(--ink-2); }
+  .verdict .ans b{ font-size:26px; color:var(--accent-d); font-variant-numeric:tabular-nums; }
+  .verdict .score{ font-size:44px; font-weight:800; margin:4px 0; }
+  .verdict .score.good{ color:var(--good); } .verdict .score.mid{ color:var(--accent); } .verdict .score.bad{ color:var(--bad); }
+  .verdict .streak{ font-size:12px; color:var(--muted); }
+  .event{ background:var(--track); border-radius:12px; padding:11px 14px; font-size:13px; line-height:1.6; margin:12px 0; }
+  .event b{ color:var(--accent-d); }
+
+  .chart-wrap{ margin:10px 0 2px; }
+  .chart-title{ font-size:11.5px; color:var(--ink-2); margin:0 0 4px; font-weight:700; }
+  svg{ width:100%; height:auto; display:block; }
+
+  .calc{ background:var(--track); border-radius:12px; padding:12px 14px; margin-top:12px; font-size:13px; line-height:1.8; }
+  .calc b{ color:var(--accent-d); font-variant-numeric:tabular-nums; }
+
+  .stat-row{ display:flex; gap:10px; margin-top:12px; }
+  .stat{ flex:1; text-align:center; background:var(--track); border-radius:12px; padding:10px; }
+  .stat .n{ font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .stat .l{ font-size:11px; color:var(--muted); }
+
+  canvas{ width:100%; max-width:320px; height:auto; display:block; margin:12px auto 0; border-radius:12px; border:1px solid var(--line); }
+  .preview-box{ margin-top:12px; padding:10px; background:var(--track); border:1px dashed var(--accent); border-radius:12px; text-align:center; }
+  .preview-box[hidden]{ display:none; }
+  .preview-box p{ margin:0 0 8px; font-size:11.5px; color:var(--accent-d); font-weight:700; }
+  .preview-box img{ width:100%; max-width:260px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,.15); }
+
+  .disclaimer{ font-size:10.5px; color:var(--muted); text-align:center; margin-top:14px; line-height:1.6; }
+  footer{ text-align:center; color:var(--muted); font-size:10.5px; margin-top:16px; line-height:1.7; }
+  .mute{ position:fixed; top:14px; right:14px; z-index:10; width:38px; height:38px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--ink); cursor:pointer; font-size:15px; }
+  @media (prefers-reduced-motion:reduce){ .panel.on,.reveal.on{ animation:none; } }
+</style>
+</head>
+<body>
+<button id="mute" class="mute" type="button" aria-pressed="false" title="音のオン／オフ">🔊</button>
+
+<div class="wrap">
+  <p class="eyebrow">TIME MACHINE</p>
+  <h1>いくらだったの？</h1>
+  <p class="lead">物価でめぐる、日本の時間旅行。<br>あの頃、あれっていくらだった？</p>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="quiz" type="button">🕰 あてる</button>
+    <button class="tab" data-tab="travel" type="button">🚀 たびする</button>
+    <button class="tab" data-tab="birth" type="button">🎂 うまれ年</button>
+  </div>
+
+  <!-- ===== あてる（クイズ） ===== -->
+  <section class="panel on card" id="p-quiz">
+    <p class="q-head">この年の物価から、<b>何年か</b>を当ててね</p>
+    <div class="prices" id="qPrices"></div>
+    <div class="slider-wrap">
+      <div class="year-val"><span id="qYear">1990</span><small>年</small></div>
+      <input type="range" id="qSlider" min="1875" max="2024" value="1990" step="1">
+      <div class="range-scale"><span>1875</span><span>2024</span></div>
+    </div>
+    <button class="btn" id="qDecide" type="button">この年に決める</button>
+
+    <div class="reveal" id="qReveal">
+      <div class="verdict">
+        <div class="ans">正解は <b id="rAns">—</b> 年</div>
+        <div class="score" id="rScore">0</div>
+        <div class="streak" id="rStreak"></div>
+      </div>
+      <div class="event" id="rEvent"></div>
+      <div class="chart-wrap"><p class="chart-title" id="rChartTitle"></p><div id="rChart"></div></div>
+      <div class="stat-row">
+        <div class="stat"><div class="n" id="sTotal">0</div><div class="l">合計スコア</div></div>
+        <div class="stat"><div class="n" id="sRounds">0</div><div class="l">問題数</div></div>
+        <div class="stat"><div class="n" id="sBest">0</div><div class="l">最高連続</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="qNext" type="button">つぎの問題 →</button>
+        <button class="btn ghost" id="qShare" type="button">結果をコピー</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== たびする（探索） ===== -->
+  <section class="panel card" id="p-travel">
+    <div class="slider-wrap">
+      <div class="year-val"><span id="tYear">1985</span><small>年へ</small></div>
+      <input type="range" id="tSlider" min="1875" max="2024" value="1985" step="1">
+      <div class="range-scale"><span>1875</span><span>2024</span></div>
+    </div>
+    <div class="event" id="tEvent"></div>
+    <div class="prices" id="tPrices"></div>
+    <div class="calc" id="tCalc"></div>
+    <div class="chart-wrap"><p class="chart-title" id="tChartTitle"></p><div id="tChart"></div></div>
+  </section>
+
+  <!-- ===== うまれ年 ===== -->
+  <section class="panel card" id="p-birth">
+    <div class="slider-wrap">
+      <div class="year-val"><span id="bYear">1990</span><small>年生まれ</small></div>
+      <input type="range" id="bSlider" min="1875" max="2024" value="1990" step="1">
+      <div class="range-scale"><span>1875</span><span>2024</span></div>
+    </div>
+    <button class="btn" id="bMake" type="button">わたしが生まれた年の物価カードを作る</button>
+    <canvas id="bCanvas" width="640" height="800" aria-label="生まれ年の物価カード"></canvas>
+    <div class="btn-row">
+      <button class="btn" id="bSave" type="button">📤 保存・シェア</button>
+    </div>
+    <div class="preview-box" id="bPreview" hidden>
+      <p>👇 長押し／右クリックで保存できます</p>
+      <img id="bPreviewImg" alt="物価カード">
+    </div>
+  </section>
+
+  <p class="disclaimer">※ 金額はすべて<b>概算</b>です（総務省CPI・日本銀行「明治以降本邦主要経済統計」・値段史 等を参考にした目安。戦前は推定値を含み、公開前に要出典確認）。1円未満は当時の単位「銭・厘」で表示。</p>
+  <footer>いくらだったの？ ／ 物価でめぐる、日本の時間旅行</footer>
+</div>
+
+<script>
+/* =========================================================================
+   データ（概算・要出典確認）。ベンチマーク年ごとの代表値
+   ========================================================================= */
+const ITEMS = [
+  {k:"hatsu", l:"大卒初任給", u:"円/月", e:"💴", since:1875},
+  {k:"kome",  l:"お米5kg",   u:"円",    e:"🌾", since:1875},
+  {k:"tamago",l:"卵10個",     u:"円",    e:"🥚", since:1875},
+  {k:"ramen", l:"ラーメン",   u:"円",    e:"🍜", since:1910},
+  {k:"eiga",  l:"映画",       u:"円",    e:"🎬", since:1897},
+  {k:"sento", l:"銭湯",       u:"円",    e:"♨️", since:1875},
+  {k:"gaso",  l:"ガソリン1L", u:"円",    e:"⛽", since:1930},
+  {k:"coffee",l:"コーヒー",   u:"円",    e:"☕", since:1888},
+  {k:"kitte", l:"はがき",     u:"円",    e:"📮", since:1875},
+  {k:"shinbun",l:"新聞",      u:"円/月", e:"📰", since:1875},
+  {k:"beer",  l:"ビール大瓶", u:"円",    e:"🍺", since:1880},
+  {k:"tabako",l:"たばこ1箱",  u:"円",    e:"🚬", since:1904},
+  {k:"densha",l:"電車初乗り", u:"円",    e:"🚃", since:1890},
+  {k:"curry", l:"カレーライス",u:"円",   e:"🍛", since:1877},
+  {k:"zasshi",l:"週刊誌",     u:"円",    e:"📕", since:1922},
+  {k:"cut",   l:"散髪",       u:"円",    e:"💈", since:1875},
+];
+const BENCH = [
+  {year:1875, hatsu:8,      kome:0.24, tamago:0.12, ramen:null, eiga:null, sento:0.008,gaso:null, coffee:null, kitte:0.01, shinbun:0.15, beer:null, tabako:null,densha:null,curry:null, zasshi:null,cut:0.03, ev:"明治8年。文明開化のさなか、円・銭・厘が生きた時代。"},
+  {year:1900, hatsu:35,     kome:0.40, tamago:0.27, ramen:null, eiga:0.25, sento:0.02, gaso:null, coffee:0.03, kitte:0.015,shinbun:0.30, beer:0.21, tabako:null,densha:0.04, curry:0.08, zasshi:null,cut:0.05, ev:"明治33年。日清戦争後、産業革命が進む。"},
+  {year:1920, hatsu:75,     kome:1.47, tamago:0.50, ramen:0.13, eiga:0.40, sento:0.05, gaso:null, coffee:0.10, kitte:0.015,shinbun:0.90, beer:0.27, tabako:0.10,densha:0.05, curry:0.15, zasshi:null,cut:0.15, ev:"大正9年。第一次大戦後の好景気で物価が高騰。"},
+  {year:1935, hatsu:73,     kome:0.67, tamago:0.70, ramen:0.13, eiga:0.50, sento:0.05, gaso:0.25, coffee:0.15, kitte:0.015,shinbun:0.95, beer:0.40, tabako:0.13,densha:0.07, curry:0.30, zasshi:0.13,cut:0.30, ev:"昭和10年。昭和恐慌から回復、戦争の足音も。"},
+  {year:1955, hatsu:8700,   kome:400,  tamago:180, ramen:40,  eiga:130,  sento:15,  gaso:30,  coffee:50,  kitte:5,  shinbun:330,  beer:115, tabako:40,  densha:10,  curry:80,  zasshi:30,  cut:100,  ev:"高度経済成長のはじまり。「もはや戦後ではない」の前夜。"},
+  {year:1960, hatsu:12800,  kome:600,  tamago:200, ramen:50,  eiga:200,  sento:17,  gaso:50,  coffee:60,  kitte:5,  shinbun:390,  beer:120, tabako:40,  densha:10,  curry:100, zasshi:40,  cut:130,  ev:"所得倍増計画。テレビ・洗濯機・冷蔵庫が憧れに。"},
+  {year:1965, hatsu:23000,  kome:850,  tamago:210, ramen:80,  eiga:350,  sento:28,  gaso:50,  coffee:70,  kitte:5,  shinbun:580,  beer:125, tabako:50,  densha:20,  curry:150, zasshi:50,  cut:200,  ev:"いざなぎ景気へ。カラーテレビが普及しはじめる。"},
+  {year:1970, hatsu:39900,  kome:1100, tamago:220, ramen:100, eiga:550,  sento:38,  gaso:55,  coffee:100, kitte:7,  shinbun:750,  beer:130, tabako:80,  densha:30,  curry:200, zasshi:80,  cut:350,  ev:"大阪万博。人類の進歩と調和に日本中が沸いた。"},
+  {year:1975, hatsu:83600,  kome:1900, tamago:230, ramen:210, eiga:1000, sento:100, gaso:110, coffee:200, kitte:10, shinbun:1700, beer:200, tabako:130, densha:60,  curry:350, zasshi:120, cut:800,  ev:"オイルショックの余波で物価が急騰。狂乱物価。"},
+  {year:1980, hatsu:114500, kome:2700, tamago:240, ramen:350, eiga:1400, sento:195, gaso:155, coffee:280, kitte:20, shinbun:2300, beer:290, tabako:180, densha:110, curry:450, zasshi:180, cut:1800, ev:"ウォークマン登場。消費文化が花開く。"},
+  {year:1985, hatsu:140000, kome:2900, tamago:240, ramen:400, eiga:1500, sento:250, gaso:145, coffee:320, kitte:40, shinbun:2800, beer:310, tabako:200, densha:120, curry:550, zasshi:220, cut:2600, ev:"プラザ合意。ここからバブルへと向かう。"},
+  {year:1990, hatsu:169900, kome:2950, tamago:230, ramen:520, eiga:1700, sento:300, gaso:130, coffee:380, kitte:41, shinbun:3000, beer:320, tabako:220, densha:120, curry:600, zasshi:250, cut:3000, ev:"バブル絶頂。地価も株価も、宴のピーク。"},
+  {year:1995, hatsu:194200, kome:3050, tamago:230, ramen:560, eiga:1800, sento:385, gaso:110, coffee:400, kitte:50, shinbun:3400, beer:330, tabako:230, densha:130, curry:650, zasshi:280, cut:3500, ev:"阪神・淡路大震災、そしてWindows95。時代の転換点。"},
+  {year:2000, hatsu:196900, kome:2400, tamago:210, ramen:580, eiga:1800, sento:400, gaso:105, coffee:420, kitte:50, shinbun:3925, beer:340, tabako:250, densha:130, curry:650, zasshi:300, cut:3700, ev:"ITバブル。ケータイとネットが日常に入り込む。"},
+  {year:2005, hatsu:196700, kome:2150, tamago:220, ramen:600, eiga:1800, sento:430, gaso:125, coffee:420, kitte:50, shinbun:3925, beer:350, tabako:270, densha:130, curry:650, zasshi:320, cut:3800, ev:"愛知万博。デフレ下、価格はじわり据え置き。"},
+  {year:2010, hatsu:197400, kome:2000, tamago:200, ramen:620, eiga:1800, sento:450, gaso:135, coffee:410, kitte:50, shinbun:3925, beer:350, tabako:410, densha:130, curry:650, zasshi:330, cut:3800, ev:"スマホ普及期。ガラケーからの乗り換えが加速。"},
+  {year:2015, hatsu:202000, kome:2100, tamago:230, ramen:650, eiga:1800, sento:460, gaso:130, coffee:420, kitte:52, shinbun:4037, beer:370, tabako:430, densha:140, curry:680, zasshi:370, cut:3900, ev:"インバウンド急増。「爆買い」が流行語に。"},
+  {year:2020, hatsu:210200, kome:2100, tamago:220, ramen:700, eiga:1900, sento:470, gaso:130, coffee:440, kitte:63, shinbun:4400, beer:380, tabako:490, densha:140, curry:700, zasshi:400, cut:4000, ev:"コロナ禍。外食も旅行も止まった特別な年。"},
+  {year:2024, hatsu:230000, kome:3200, tamago:300, ramen:800, eiga:2000, sento:550, gaso:175, coffee:500, kitte:85, shinbun:4900, beer:420, tabako:600, densha:150, curry:800, zasshi:450, cut:4300, ev:"物価高と円安。値上げが暮らしの話題の中心に。"},
+];
+const YMIN=1875, YMAX=2024;
+const itemOf = k => ITEMS.find(x=>x.k===k);
+
+/* 年→各品目の金額（登場年より前はnull／存在するベンチ点だけで線形補間） */
+function priceAt(k, year){
+  const it=itemOf(k); if(it.since && year<it.since) return null;   // まだ無い
+  const pts=BENCH.filter(b=>b[k]!=null).map(b=>[b.year,b[k]]);
+  if(!pts.length) return null;
+  if(year<=pts[0][0]) return pts[0][1];
+  if(year>=pts[pts.length-1][0]) return pts[pts.length-1][1];
+  for(let i=0;i<pts.length-1;i++){ const [y0,v0]=pts[i],[y1,v1]=pts[i+1]; if(year>=y0 && year<=y1){ const t=(year-y0)/(y1-y0), v=v0+(v1-v0)*t; return v<1 ? Math.round(v*1000)/1000 : Math.round(v); } }
+  return pts[0][1];
+}
+function eventAt(year){ let best=BENCH[0]; for(const b of BENCH){ if(Math.abs(b.year-year)<Math.abs(best.year-year)) best=b; } return best.ev; }
+/* 金額表示：1円未満は銭・厘、1円以上は円（＋端数の銭） */
+function fmt(v){
+  if(v==null) return "—";
+  if(v<0.01) return Math.round(v*1000)+"厘";
+  if(v<1){ const s=v*100; return (Math.round(s*10)/10)+"銭"; }
+  const yen=Math.floor(v+1e-9), sen=Math.round((v-yen)*100);
+  return sen>0 ? `${yen.toLocaleString("ja-JP")}円${sen}銭` : `${yen.toLocaleString("ja-JP")}円`;
+}
+const yen = n => n.toLocaleString("ja-JP");
+
+/* =========================================================================
+   物価推移ミニチャート（単一系列＝凡例なし・細線・控えめグリッド・端点強調）
+   ========================================================================= */
+function trendSVG(k, hlYear){
+  const W=380, H=140, padL=48, padR=14, padT=12, padB=22;
+  const it=itemOf(k);
+  const rows=BENCH.filter(b=>b[k]!=null);                 // 存在する年だけ
+  const ys=rows.map(b=>b[k]);
+  // 縦は対数目盛り（銭〜万円の桁差を潰さず見せる）
+  const lo=Math.floor(Math.log10(Math.min(...ys))), hi=Math.ceil(Math.log10(Math.max(...ys)));
+  const X=y=> padL + (y-YMIN)/(YMAX-YMIN)*(W-padL-padR);
+  const Y=v=> H-padB - (Math.log10(v)-lo)/((hi-lo)||1)*(H-padT-padB);
+  const pts=rows.map(b=>`${X(b.year).toFixed(1)},${Y(b[k]).toFixed(1)}`).join(" ");
+  const axLabel=v=> v>=10000?(v/10000)+"万" : v>=1?String(Math.round(v)) : v>=0.01?Math.round(v*100)+"銭" : Math.round(v*1000)+"厘";
+  let grid="";
+  for(let e=lo; e<=hi; e++){ const v=Math.pow(10,e), y=Y(v); grid+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${padL-6}" y="${y+3}" text-anchor="end" font-size="8.5" fill="var(--muted)" font-family="var(--mono)">${axLabel(v)}</text>`; }
+  for(const yr of [1900,1950,2000,2024]){ grid+=`<text x="${X(yr)}" y="${H-6}" text-anchor="middle" font-size="9" fill="var(--muted)" font-family="var(--mono)">${yr}</text>`; }
+  const last=rows[rows.length-1];
+  let dots=`<circle cx="${X(last.year)}" cy="${Y(last[k])}" r="3.5" fill="var(--accent)"/>`;
+  let hl="";
+  if(hlYear!=null){ const v=priceAt(k,hlYear); if(v!=null){ hl=`<line x1="${X(hlYear)}" y1="${padT}" x2="${X(hlYear)}" y2="${H-padB}" stroke="var(--accent-2)" stroke-width="1" stroke-dasharray="3 3"/><circle cx="${X(hlYear)}" cy="${Y(v)}" r="4.5" fill="var(--accent-2)"/><text x="${X(hlYear)}" y="${Y(v)-9}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--accent-2)">${fmt(v)}</text>`; } }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${it.l}の物価推移">${grid}<polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${hl}</svg>`;
+}
+
+/* =========================================================================
+   共通：価格リスト描画
+   ========================================================================= */
+function renderPrices(el, year, keys, blur){
+  el.innerHTML="";
+  keys.forEach(k=>{ const it=itemOf(k), p=priceAt(k,year); const row=document.createElement("div"); row.className="prow";
+    const pv = blur ? `<span class="pv blur">？？？</span>`
+      : p==null ? `<span class="pv" style="color:var(--muted);font-size:12px;font-weight:600">まだ無い</span>`
+      : `<span class="pv">${fmt(p)}</span>`;
+    row.innerHTML=`<span class="em">${it.e}</span><span class="nm">${it.l}<small>${it.u}</small></span>${pv}`;
+    el.appendChild(row); });
+}
+
+/* =========================================================================
+   音
+   ========================================================================= */
+let actx=null, muted=false;
+function ac(){ if(!actx){const AC=window.AudioContext||window.webkitAudioContext; actx=new AC();} if(actx.state==="suspended")actx.resume(); return actx; }
+function beep(f,t0,d,ty="sine",pk=0.08){ const a=ac(),o=a.createOscillator(),g=a.createGain(); o.type=ty;o.frequency.value=f; g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(pk,t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t0+d); o.connect(g).connect(a.destination); o.start(t0); o.stop(t0+d+0.02); }
+const seTick=()=>{ if(!muted) beep(440, ac().currentTime, 0.02, "square", 0.02); };
+function seResult(good){ if(muted)return; const a=ac(),t=a.currentTime; const notes=good?[523,659,784,1047]:[392,330]; notes.forEach((f,i)=>beep(f,t+i*0.09,0.35,"sine",0.08)); }
+const muteBtn=document.getElementById("mute");
+muteBtn.addEventListener("click",()=>{ muted=!muted; muteBtn.textContent=muted?"🔇":"🔊"; muteBtn.setAttribute("aria-pressed",muted?"true":"false"); });
+
+/* =========================================================================
+   タブ切替
+   ========================================================================= */
+document.querySelectorAll(".tab").forEach(t=>{
+  t.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x===t));
+    const id=t.dataset.tab;
+    document.querySelectorAll(".panel").forEach(p=> p.classList.toggle("on", p.id==="p-"+id));
+  });
+});
+
+/* =========================================================================
+   ①あてる（クイズ）
+   ========================================================================= */
+const qSlider=document.getElementById("qSlider"), qYear=document.getElementById("qYear");
+const qReveal=document.getElementById("qReveal");
+let answer=null, shownKeys=[], total=0, rounds=0, streak=0, bestStreak=0;
+
+function newQuestion(){
+  answer=BENCH[Math.floor(Math.random()*BENCH.length)].year;
+  const avail=ITEMS.filter(i=>priceAt(i.k,answer)!=null).map(i=>i.k);   // その年に存在する品目だけ
+  shownKeys=[...avail].sort(()=>Math.random()-0.5).slice(0,4);
+  renderPrices(document.getElementById("qPrices"), answer, shownKeys, false);
+  qReveal.classList.remove("on");
+  document.getElementById("qDecide").disabled=false;
+  qSlider.value=1970; qYear.textContent="1970";
+}
+qSlider.addEventListener("input", ()=>{ qYear.textContent=qSlider.value; seTick(); });
+document.getElementById("qDecide").addEventListener("click", ()=>{
+  const guess=+qSlider.value, diff=Math.abs(guess-answer);
+  const score=Math.max(0, diff<=2 ? 100 : 100-6*(diff-2));
+  total+=score; rounds++;
+  if(diff<=5){ streak++; bestStreak=Math.max(bestStreak,streak); } else streak=0;
+  document.getElementById("qDecide").disabled=true;
+  document.getElementById("rAns").textContent=answer;
+  const se=document.getElementById("rScore"); se.textContent=score+"点";
+  se.className="score "+(score>=88?"good":score>=50?"mid":"bad");
+  document.getElementById("rStreak").textContent = diff<=2?"ズバリ的中！":diff<=5?`惜しい！誤差${diff}年`:`誤差${diff}年…`;
+  document.getElementById("rEvent").innerHTML=`<b>${answer}年</b>：${eventAt(answer)}`;
+  const hk=shownKeys[0];
+  document.getElementById("rChartTitle").textContent=`${itemOf(hk).l}の物価推移（青線＝正解の年・縦は対数）`;
+  document.getElementById("rChart").innerHTML=trendSVG(hk, answer);
+  document.getElementById("sTotal").textContent=total;
+  document.getElementById("sRounds").textContent=rounds;
+  document.getElementById("sBest").textContent=bestStreak;
+  qReveal.classList.add("on");
+  seResult(score>=50);
+});
+document.getElementById("qNext").addEventListener("click", newQuestion);
+document.getElementById("qShare").addEventListener("click", async e=>{
+  const txt=`【いくらだったの？】\n物価タイムマシン・クイズ\n${rounds}問で 合計${total}点 / 最高連続${bestStreak}\nあなたも挑戦→`;
+  try{ await navigator.clipboard.writeText(txt); e.target.textContent="コピーした！"; setTimeout(()=>e.target.textContent="結果をコピー",1500); }
+  catch{ e.target.textContent="コピーできませんでした"; }
+});
+
+/* =========================================================================
+   ②たびする（探索）
+   ========================================================================= */
+const tSlider=document.getElementById("tSlider"), tYear=document.getElementById("tYear");
+function renderTravel(){
+  const y=+tSlider.value; tYear.textContent=y;
+  document.getElementById("tEvent").innerHTML=`<b>${y}年ごろ</b>：${eventAt(y)}`;
+  renderPrices(document.getElementById("tPrices"), y, ITEMS.map(i=>i.k), false);
+  const hatsu=priceAt("hatsu",y), ramen=priceAt("ramen",y), eiga=priceAt("eiga",y);
+  const parts=[];
+  if(ramen) parts.push(`ラーメン <b>${yen(Math.floor(hatsu/ramen))}</b> 杯`);
+  if(eiga)  parts.push(`映画 <b>${yen(Math.floor(hatsu/eiga))}</b> 回`);
+  document.getElementById("tCalc").innerHTML=`大卒初任給 <b>${fmt(hatsu)}</b> があれば…<br>${parts.length?parts.join("／")+" ぶん。":"（この頃はまだ外食の記録がとぼしい）"}`;
+  const ck = ramen ? "ramen" : "kome";
+  document.getElementById("tChartTitle").textContent=`${itemOf(ck).l}の物価推移（青線＝いまいる年・縦は対数）`;
+  document.getElementById("tChart").innerHTML=trendSVG(ck, y);
+}
+tSlider.addEventListener("input", ()=>{ seTick(); renderTravel(); });
+
+/* =========================================================================
+   ③うまれ年（物価カード）
+   ========================================================================= */
+const bSlider=document.getElementById("bSlider"), bYear=document.getElementById("bYear");
+const bCanvas=document.getElementById("bCanvas"), bctx=bCanvas.getContext("2d");
+const CW=320, CH=400, dpr=Math.min(devicePixelRatio||1,2);
+bCanvas.width=CW*dpr; bCanvas.height=CH*dpr; bctx.setTransform(dpr,0,0,dpr,0,0);
+let cardYear=null;
+bSlider.addEventListener("input", ()=>{ bYear.textContent=bSlider.value; seTick(); });
+
+function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+
+function drawCard(year){
+  cardYear=year;
+  const ink="#2c2a26", accent="#d98a2b", sub="#8a8272", bg="#fffdf8", track="#f3efe6";
+  bctx.clearRect(0,0,CW,CH);
+  bctx.fillStyle=bg; bctx.fillRect(0,0,CW,CH);
+  bctx.strokeStyle="#e7e1d4"; bctx.lineWidth=2; rr(bctx,8,8,CW-16,CH-16,18); bctx.stroke();
+  // ヘッダー
+  bctx.textAlign="center"; bctx.textBaseline="middle";
+  bctx.fillStyle=accent; bctx.font='bold 11px "SFMono-Regular",monospace'; bctx.fillText("TIME MACHINE", CW/2, 34);
+  bctx.fillStyle=ink; bctx.font='bold 15px sans-serif'; bctx.fillText("わたしが生まれた", CW/2, 58);
+  bctx.font='bold 46px sans-serif'; bctx.fillText(year+"年", CW/2, 92);
+  bctx.fillStyle=sub; bctx.font='13px sans-serif'; bctx.fillText("の物価は…", CW/2, 122);
+  bctx.strokeStyle="#ece6d8"; bctx.beginPath(); bctx.moveTo(28,140); bctx.lineTo(CW-28,140); bctx.stroke();
+  // 品目（その年に存在するものを優先で6つ）
+  const pri=["hatsu","ramen","kome","eiga","sento","coffee","curry","beer","tamago","kitte","cut","densha"];
+  const keys=pri.filter(k=>priceAt(k,year)!=null).slice(0,6);
+  let y=166;
+  keys.forEach(k=>{ const it=itemOf(k);
+    bctx.textAlign="left"; bctx.fillStyle=ink; bctx.font='15px sans-serif'; bctx.fillText(it.e+" "+it.l, 34, y);
+    bctx.textAlign="right"; bctx.fillStyle=accent; bctx.font='bold 17px sans-serif'; bctx.fillText(fmt(priceAt(k,year)), CW-34, y);
+    y+=34; });
+  // フッター
+  bctx.textAlign="center"; bctx.fillStyle=sub; bctx.font='10px sans-serif'; bctx.fillText("※金額は概算", CW/2, CH-42);
+  bctx.fillStyle=accent; bctx.font='bold 12px sans-serif'; bctx.fillText("いくらだったの？", CW/2, CH-24);
+}
+document.getElementById("bMake").addEventListener("click", ()=>{ drawCard(+bSlider.value); document.getElementById("bPreview").hidden=true; seResult(true); });
+
+document.getElementById("bSave").addEventListener("click", ()=>{
+  if(cardYear==null) drawCard(+bSlider.value);
+  const fname=`${cardYear}年の物価.png`;
+  bCanvas.toBlob(async blob=>{
+    const show=url=>{ document.getElementById("bPreviewImg").src=url; document.getElementById("bPreview").hidden=false; };
+    if(!blob){ show(bCanvas.toDataURL()); return; }
+    const url=URL.createObjectURL(blob);
+    try{ const f=new File([blob],fname,{type:"image/png"}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:"いくらだったの？", text:`${cardYear}年の物価`}); return; } }catch(e){}
+    show(url);
+    try{ const a=document.createElement("a"); a.href=url; a.download=fname; a.click(); }catch(e){}
+  }, "image/png");
+});
+
+/* 初期化 */
+newQuestion();
+renderTravel();
+drawCard(1990);
+</script>
+</body>
+</html>
