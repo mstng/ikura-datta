@@ -3,7 +3,7 @@
 あの頃、あれっていくらだった？
 明治8年（1875）〜2024年の物価で、日本を時間旅行するミニアプリ。3モードで遊べます。
 
-**▶ [https://ikura-datta.vercel.app](https://ikura-datta.vercel.app)** ※実URLはデプロイ後に確定（名前衝突時はsuffix付き）
+**▶ [https://ikura-datta.vercel.app](https://ikura-datta.vercel.app)**
 
 ## 3つのモード
 
