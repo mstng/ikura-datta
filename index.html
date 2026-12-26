@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="明治8年〜2024年の物価で日本を時間旅行。年代当てクイズ・任意の年の物価探索・生まれ年の物価カード共有。">
+<meta name="description" content="明治8年〜2025年の物価で日本を時間旅行。年代当てクイズ・任意の年の物価探索・生まれ年の物価カード共有。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="いくらだったの？ ｜ 物価でめぐる時間旅行">
 <meta property="og:description" content="あの頃、あれっていくらだった？物価で日本を時間旅行するミニアプリ。">
@@ -123,8 +123,8 @@
     <div class="prices" id="qPrices"></div>
     <div class="slider-wrap">
       <div class="year-val"><span id="qYear">1990</span><small>年</small></div>
-      <input type="range" id="qSlider" min="1875" max="2024" value="1990" step="1">
-      <div class="range-scale"><span>1875</span><span>2024</span></div>
+      <input type="range" id="qSlider" min="1875" max="2025" value="1990" step="1">
+      <div class="range-scale"><span>1875</span><span>2025</span></div>
     </div>
     <button class="btn" id="qDecide" type="button">この年に決める</button>
 
@@ -152,8 +152,8 @@
   <section class="panel card" id="p-travel">
     <div class="slider-wrap">
       <div class="year-val"><span id="tYear">1985</span><small>年へ</small></div>
-      <input type="range" id="tSlider" min="1875" max="2024" value="1985" step="1">
-      <div class="range-scale"><span>1875</span><span>2024</span></div>
+      <input type="range" id="tSlider" min="1875" max="2025" value="1985" step="1">
+      <div class="range-scale"><span>1875</span><span>2025</span></div>
     </div>
     <div class="event" id="tEvent"></div>
     <div class="prices" id="tPrices"></div>
@@ -165,8 +165,8 @@
   <section class="panel card" id="p-birth">
     <div class="slider-wrap">
       <div class="year-val"><span id="bYear">1990</span><small>年生まれ</small></div>
-      <input type="range" id="bSlider" min="1875" max="2024" value="1990" step="1">
-      <div class="range-scale"><span>1875</span><span>2024</span></div>
+      <input type="range" id="bSlider" min="1875" max="2025" value="1990" step="1">
+      <div class="range-scale"><span>1875</span><span>2025</span></div>
     </div>
     <button class="btn" id="bMake" type="button">わたしが生まれた年の物価カードを作る</button>
     <canvas id="bCanvas" width="640" height="800" aria-label="生まれ年の物価カード"></canvas>
@@ -224,9 +224,10 @@ const BENCH = [
   {year:2010, hatsu:197400, kome:2000, tamago:200, ramen:620, eiga:1800, sento:450, gaso:135, coffee:410, kitte:50, shinbun:3925, beer:350, tabako:410, densha:130, curry:650, zasshi:330, cut:3800, ev:"スマホ普及期。ガラケーからの乗り換えが加速。"},
   {year:2015, hatsu:202000, kome:2100, tamago:230, ramen:650, eiga:1800, sento:460, gaso:130, coffee:420, kitte:52, shinbun:4037, beer:370, tabako:430, densha:140, curry:680, zasshi:370, cut:3900, ev:"インバウンド急増。「爆買い」が流行語に。"},
   {year:2020, hatsu:210200, kome:2100, tamago:220, ramen:700, eiga:1900, sento:470, gaso:130, coffee:440, kitte:63, shinbun:4400, beer:380, tabako:490, densha:140, curry:700, zasshi:400, cut:4000, ev:"コロナ禍。外食も旅行も止まった特別な年。"},
-  {year:2024, hatsu:230000, kome:3200, tamago:300, ramen:800, eiga:2000, sento:550, gaso:175, coffee:500, kitte:85, shinbun:4900, beer:420, tabako:600, densha:150, curry:800, zasshi:450, cut:4300, ev:"物価高と円安。値上げが暮らしの話題の中心に。"},
+  {year:2024, hatsu:248300, kome:2951, tamago:300, ramen:800, eiga:2000, sento:550, gaso:175, coffee:500, kitte:85, shinbun:4900, beer:420, tabako:600, densha:150, curry:800, zasshi:450, cut:4300, ev:"物価高と円安。値上げが暮らしの話題の中心に。"},
+  {year:2025, hatsu:262300, kome:4928, tamago:320, ramen:820, eiga:2000, sento:550, gaso:175, coffee:520, kitte:85, shinbun:4900, beer:430, tabako:600, densha:150, curry:830, zasshi:460, cut:4400, ev:"大阪・関西万博。コメ5kgが前年の1.7倍に。"},
 ];
-const YMIN=1875, YMAX=2024;
+const YMIN=1875, YMAX=2025;
 const itemOf = k => ITEMS.find(x=>x.k===k);
 
 /* 年→各品目の金額（登場年より前はnull／存在するベンチ点だけで線形補間） */
@@ -266,7 +267,7 @@ function trendSVG(k, hlYear){
   const axLabel=v=> v>=10000?(v/10000)+"万" : v>=1?String(Math.round(v)) : v>=0.01?Math.round(v*100)+"銭" : Math.round(v*1000)+"厘";
   let grid="";
   for(let e=lo; e<=hi; e++){ const v=Math.pow(10,e), y=Y(v); grid+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${padL-6}" y="${y+3}" text-anchor="end" font-size="8.5" fill="var(--muted)" font-family="var(--mono)">${axLabel(v)}</text>`; }
-  for(const yr of [1900,1950,2000,2024]){ grid+=`<text x="${X(yr)}" y="${H-6}" text-anchor="middle" font-size="9" fill="var(--muted)" font-family="var(--mono)">${yr}</text>`; }
+  for(const yr of [1900,1950,2000,2025]){ grid+=`<text x="${X(yr)}" y="${H-6}" text-anchor="middle" font-size="9" fill="var(--muted)" font-family="var(--mono)">${yr}</text>`; }
   const last=rows[rows.length-1];
   let dots=`<circle cx="${X(last.year)}" cy="${Y(last[k])}" r="3.5" fill="var(--accent)"/>`;
   let hl="";
